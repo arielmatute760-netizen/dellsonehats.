@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DELLS ONE HATS | Catálogo Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; transition: background 0.4s; }
+        .font-logo { font-family: 'Archivo Black', sans-serif; }
+        
+        /* OCULTAR TODO LO DE ADMIN POR DEFECTO */
+        .admin-only { display: none !important; }
+        
+        /* MOSTRAR SOLO CUANDO LA CLASE 'logged-in' ESTÁ EN EL BODY */
+        body.logged-in .admin-only { display: block !important; }
+        body.logged-in .admin-flex { display: flex !important; }
+        
+        /* OCULTAR TEXTO NORMAL CUANDO SE ESTÁ EDITANDO */
+        body.logged-in .client-text { display: none !important; }
+
+        .img-card { height: 350px; width: 100%; object-fit: cover; transition: 0.3s; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal.active { display: flex; }
+        .edit-input { background: #fff9c4; border: 2px solid #fbc02d; border-radius: 8px; padding: 4px 8px; width: 100%; color: #000; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900 pb-20">
+
+    <nav class="bg-black text-white p-4 sticky top-0 z-50 flex justify-between items-center border-b-2 border-yellow-500 shadow-xl">
+        <h1 class="text-xl md:text-3xl font-logo italic uppercase tracking-tighter">
+            DELLS ONE <span class="text-yellow-500">HATS</span>
+        </h1>
+        <div class="flex gap-2">
+            <button onclick="cerrarSesion()" class="admin-only bg-red-600 px-4 py-2 rounded-full font-bold text-xs flex items-center gap-2">
+                <i data-lucide="log-out" class="w-4 h-4"></i> SALIR
+            </button>
+        </div>
+    </nav>
+
+    <div class="admin-only max-w-5xl mx-auto m-6 p-6 bg-white rounded-3xl shadow-2xl border-2 border-yellow-500">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-gray-50 p-4 rounded-2xl space-y-3">
+                <h3 class="font-black border-b pb-2 uppercase italic">Ajustes de la Página</h3>
+                <label class="text-[10px] font-bold block">FOTO DE PORTADA:</label>
+                <input type="file" id="portadaInput" class="w-full text-xs">
+                <label class="text-[10px] font-bold block mt-2">COLOR DE FONDO:</label>
+                <input type="color" id="bgInput" onchange="updateBg(this.value)" class="w-full h-8 cursor-pointer rounded-lg">
+            </div>
+            <div class="bg-gray-50 p-4 rounded-2xl space-y-3">
+                <h3 class="font-black border-b pb-2 uppercase italic">Publicar Gorra</h3>
+                <input type="text" id="gNombre" placeholder="Nombre de la gorra" class="w-full p-2 border rounded-lg text-sm">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" id="gPrecio" placeholder="Precio Lps" class="p-2 border rounded-lg text-sm">
+                    <select id="gCat" class="p-2 border rounded-lg bg-white text-sm">
+                        <option>Gorras New era</option>
+                        <option>Gorras Plastigoma</option>
+                        <option>Gorras Premium</option>
+                    </select>
+                </div>
+                <input type="file" id="gFotos" multiple class="w-full text-xs border p-1 rounded-lg">
+                <button onclick="guardarGorra()" class="w-full bg-black text-white py-3 rounded-xl font-black hover:bg-yellow-500 hover:text-black transition-all">SUBIR PRODUCTO</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="relative h-[40vh] md:h-[50vh] w-full bg-black flex items-center justify-center overflow-hidden">
+        <img id="mainBanner" src="https://images.unsplash.com/photo-1575032617751-6ddec2089882?q=80&w=2000" class="absolute inset-0 w-full h-full object-cover opacity-50">
+        <div class="relative text-center text-white p-4">
+            <h2 class="text-6xl md:text-8xl font-logo italic uppercase drop-shadow-2xl">DELLS ONE</h2>
+            <p class="text-yellow-500 font-black tracking-[0.4em] text-xs md:text-xl uppercase">Estilo Premium Honduras</p>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-2 my-10 px-4">
+        <button onclick="renderCat('Todas')" class="px-8 py-3 bg-black text-white rounded-full font-black text-xs shadow-lg">TODAS</button>
+        <button onclick="renderCat('Gorras New era')" class="px-8 py-3 bg-white rounded-full font-bold text-xs shadow hover:border-black border border-transparent">NEW ERA</button>
+        <button onclick="renderCat('Gorras Plastigoma')" class="px-8 py-3 bg-white rounded-full font-bold text-xs shadow hover:border-black border border-transparent">PLASTIGOMA</button>
+        <button onclick="renderCat('Gorras Premium')" class="px-8 py-3 bg-white rounded-full font-bold text-xs shadow hover:border-black border border-transparent">PREMIUM</button>
+    </div>
+
+    <main id="catalogo" class="max-w-7xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+    </main>
+
+    <footer class="mt-20 p-10 text-center opacity-30 hover:opacity-100 transition-opacity">
+        <button onclick="accesoAdmin()" class="text-[10px] font-bold text-gray-400 hover:text-black uppercase tracking-widest">
+            © 2024 DELLS ONE HATS - Acceso Privado
+        </button>
+    </footer>
+
+    <div id="modalDetalle" class="modal" onclick="if(event.target==this) cerrarModal()">
+        <div class="bg-white max-w-4xl w-full rounded-[2.5rem] overflow-hidden flex flex-col md:flex-row relative shadow-2xl animate-in zoom-in duration-200">
+            <button onclick="cerrarModal()" class="absolute top-4 right-4 bg-black text-white p-2 rounded-full z-50"><i data-lucide="x"></i></button>
+            <div class="md:w-3/5 relative bg-gray-200 h-[400px] md:h-[600px]">
+                <img id="modalImg" src="" class="w-full h-full object-cover">
+                <div id="modalNav" class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-between px-4">
+                    <button id="btnPrev" class="bg-black/60 text-white p-3 rounded-full hover:bg-yellow-500"><i data-lucide="chevron-left"></i></button>
+                    <button id="btnNext" class="bg-black/60 text-white p-3 rounded-full hover:bg-yellow-500"><i data-lucide="chevron-right"></i></button>
+                </div>
+                <div id="modalCount" class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/60 text-white px-4 py-1 rounded-full text-xs font-bold"></div>
+            </div>
+            <div class="md:w-2/5 p-10 flex flex-col justify-center bg-white">
+                <span id="modalCat" class="text-yellow-600 font-black text-[10px] uppercase tracking-[0.2em] mb-2 italic"></span>
+                <h3 id="modalTitle" class="text-4xl font-logo uppercase italic text-gray-900 leading-tight mb-4"></h3>
+                <p id="modalPrice" class="text-4xl font-black italic tracking-tighter mb-10 text-black border-b-4 border-yellow-500 inline-block"></p>
+                <a id="modalWa" href="" target="_blank" class="bg-green-500 text-white py-4 rounded-2xl font-black text-center uppercase tracking-widest hover:bg-black transition-all flex items-center justify-center gap-3 shadow-lg">
+                    <i data-lucide="message-circle"></i> PEDIR POR WHATSAPP
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CLAVE = "dells2024"; // TU CONTRASEÑA
+
+        function accesoAdmin() {
+            const p = prompt("Contraseña de Dueño:");
+            if(p === CLAVE) {
+                document.body.classList.add('logged-in');
+                renderCat('Todas');
+            } else { alert("Acceso denegado"); }
+        }
+
+        function cerrarSesion() {
+            document.body.classList.remove('logged-in');
+            renderCat('Todas');
+        }
+
+        let db;
+        const req = indexedDB.open("DellsOneHatsPro", 1);
+        req.onupgradeneeded = (e) => {
+            db = e.target.result;
+            db.createObjectStore("items", { keyPath: "id" });
+            db.createObjectStore("settings", { keyPath: "id" });
+        };
+        req.onsuccess = (e) => { db = e.target.result; loadSettings(); renderCat('Todas'); };
+
+        const toBase64 = f => new Promise(r => { const rd = new FileReader(); rd.onload = () => r(rd.result); rd.readAsDataURL(f); });
+
+        async function guardarGorra() {
+            const nombre = document.getElementById('gNombre').value;
+            const precio = document.getElementById('gPrecio').value;
+            const cat = document.getElementById('gCat').value;
+            const fotosFiles = document.getElementById('gFotos').files;
+            if(!nombre || !precio || fotosFiles.length === 0) return alert("Faltan datos");
+            const fotosData = [];
+            for(let f of fotosFiles) { fotosData.push(await toBase64(f)); }
+            const tx = db.transaction("items", "readwrite");
+            tx.objectStore("items").add({ id: Date.now(), nombre, precio, cat, fotos: fotosData });
+            tx.oncomplete = () => location.reload();
+        }
+
+        function renderCat(categoria) {
+            const container = document.getElementById('catalogo');
+            container.innerHTML = '';
+            const tx = db.transaction("items", "readonly").objectStore("items");
+            tx.getAll().onsuccess = (e) => {
+                const list = e.target.result.filter(i => categoria === 'Todas' || i.cat === categoria);
+                list.reverse().forEach(h => {
+                    container.innerHTML += `
+                        <div class="bg-white rounded-[2rem] shadow-xl overflow-hidden flex flex-col border border-gray-100 group animate-in zoom-in duration-300">
+                            <div class="relative h-[350px] cursor-pointer overflow-hidden" onclick='verDetalle(${JSON.stringify(h).replace(/'/g, "&apos;")})'>
+                                <img src="${h.fotos[0]}" class="img-card group-hover:scale-105">
+                                <div class="admin-only absolute top-4 right-4 z-10">
+                                    <button onclick="event.stopPropagation(); borrar(${h.id})" class="bg-red-600 text-white p-3 rounded-2xl shadow-xl hover:bg-red-800"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+                            <div class="p-6 flex flex-col flex-1">
+                                <p class="text-[10px] font-black text-yellow-600 uppercase tracking-widest mb-1 italic">${h.cat}</p>
+                                
+                                <div class="admin-only space-y-2 mb-4">
+                                    <input type="text" value="${h.nombre}" onchange="updateVal(${h.id}, 'nombre', this.value)" class="edit-input">
+                                    <input type="number" value="${h.precio}" onchange="updateVal(${h.id}, 'precio', this.value)" class="edit-input">
+                                </div>
+
+                                <h3 class="client-text text-xl font-logo uppercase italic text-gray-800 leading-tight mb-4 truncate">${h.nombre}</h3>
+                                
+                                <div class="mt-auto pt-4 border-t flex justify-between items-center">
+                                    <span class="client-text text-2xl font-black italic tracking-tighter">Lps. ${h.precio}</span>
+                                    <button onclick='verDetalle(${JSON.stringify(h).replace(/'/g, "&apos;")})' class="bg-black text-white px-6 py-2 rounded-xl font-black text-[10px] hover:bg-yellow-500 hover:text-black transition-all shadow-md">VER GORRA</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                });
+            };
+        }
+
+        let curIdx = 0, curP = [];
+        function verDetalle(hat) {
+            curP = hat.fotos; curIdx = 0;
+            document.getElementById('modalTitle').innerText = hat.nombre;
+            document.getElementById('modalPrice').innerText = `Lps. ${hat.precio}`;
+            document.getElementById('modalCat').innerText = hat.cat;
+            document.getElementById('modalWa').href = `https://wa.me/50495296158?text=Me interesa la gorra: ${hat.nombre}`;
+            updateM();
+            document.getElementById('modalDetalle').classList.add('active');
+            lucide.createIcons();
+        }
+        function updateM() {
+            document.getElementById('modalImg').src = curP[curIdx];
+            document.getElementById('modalCount').innerText = `${curIdx + 1} / ${curP.length}`;
+            document.getElementById('modalNav').style.display = curP.length > 1 ? 'flex' : 'none';
+        }
+        document.getElementById('btnPrev').onclick = () => { curIdx = (curIdx - 1 + curP.length) % curP.length; updateM(); };
+        document.getElementById('btnNext').onclick = () => { curIdx = (curIdx + 1) % curP.length; updateM(); };
+        function cerrarModal() { document.getElementById('modalDetalle').classList.remove('active'); }
+        function updateVal(id, f, v) { const tx = db.transaction("items", "readwrite"); const s = tx.objectStore("items"); s.get(id).onsuccess = (e) => { const d = e.target.result; d[f] = v; s.put(d); }; }
+        function borrar(id) { if(confirm('¿Eliminar?')) { const tx = db.transaction("items", "readwrite"); tx.objectStore("items").delete(id); tx.oncomplete = () => renderCat('Todas'); } }
+        function updateBg(c) { document.body.style.backgroundColor = c; db.transaction("settings", "readwrite").objectStore("settings").put({ id: "bg", val: c }); }
+        document.getElementById('portadaInput').onchange = async (e) => {
+            const b = await toBase64(e.target.files[0]);
+            document.getElementById('mainBanner').src = b;
+            db.transaction("settings", "readwrite").objectStore("settings").put({ id: "banner", val: b });
+        };
+        function loadSettings() {
+            const s = db.transaction("settings", "readonly").objectStore("settings");
+            s.get("bg").onsuccess = (e) => { if(e.target.result) document.body.style.backgroundColor = e.target.result.val; };
+            s.get("banner").onsuccess = (e) => { if(e.target.result) document.getElementById('mainBanner').src = e.target.result.val; };
+        }
+    </script>
+</body>
+</html>
